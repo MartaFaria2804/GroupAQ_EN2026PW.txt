@@ -1,0 +1,14 @@
+Fatores que influenciam a altura de plantas graminóides.
+Como é que a proximidade a plantas lenhosas e as condições do terreno influenciam a altura de plantas graminóides (Ordem Poales)?
+David Silva 63551, Lícia Mariano 57507, Marta Faria 63485
+31 de outubro a 5 de dezembro
+ID, Quad, Pspec, Phei (cm), Pcloser, Pdist (cm), Tprox (<10 passos), Stype
+Indivíduo
+Número do quadrado
+Espécie da planta graminóide
+Altura da planta graminóide, em cm
+Espécie da planta lenhosa mais próxima
+distância entre a planta graminóide e a planta lenhosa mais próxima, em cm
+Proximidade a um trilho, considera-se próxima uma planta que estiver a menos de 10 passos de um trilho
+Tipo de solo: arenoso, misto ou orgânico
+103
