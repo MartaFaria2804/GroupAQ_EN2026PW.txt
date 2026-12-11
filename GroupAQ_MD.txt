@@ -10,6 +10,6 @@ Espécie da planta graminóide
 Altura da planta graminóide, em cm
 Espécie da planta lenhosa mais próxima
 distância entre a planta graminóide e a planta lenhosa mais próxima, em cm
-Proximidade a um trilho, considera-se próxima uma planta que estiver a menos de 10 passos de um trilho
+Proximidade a um trilho ou não, considera-se próxima uma planta que estiver a menos de 10 passos de um trilho
 Tipo de solo: arenoso, misto ou orgânico
 103
