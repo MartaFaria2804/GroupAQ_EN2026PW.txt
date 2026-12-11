@@ -2,7 +2,7 @@ Fatores que influenciam a altura de plantas graminóides.
 Como é que a proximidade a plantas lenhosas e as condições do terreno influenciam a altura de plantas graminóides (Ordem Poales)?
 David Silva 63551, Lícia Mariano 57507, Marta Faria 63485
 Parque Metropolitano da Biodiversidade do Concelho do Seixal
-31 de outubro e 5 de dezembro
+31 de outubro e 5 de dezembro, 2026
 ID, Quad, Pspec, Phei (cm), Pcloser, Pdist (cm), Tprox (<10 passos), Stype
 Indivíduo
 Número do quadrado
