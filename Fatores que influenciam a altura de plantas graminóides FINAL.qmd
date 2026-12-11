@@ -1,0 +1,126 @@
+---
+title: "Fatores que influenciam a altura de plantas graminóides"
+author: "David Silva, Lícia Mariano, Marta Faria"
+format: html
+editor: visual
+---
+
+## Análise de Dados
+
+```{r}
+library(readxl)
+Gdata <- read_excel("Ecologia Numérica Poales.xlsx")
+View(Gdata)
+```
+
+Quantas observações de cada tipo de solo existem?
+
+```{r}
+table(Gdata$Stype)
+table(Gdata$Pspec)
+table(Gdata$`Tprox (<10 passos)`)
+```
+
+Sumário dos dados:
+
+```{r}
+summary(Gdata)
+mean(Gdata$`Phei (cm)`[Gdata$Pspec=="Celtica gigantea"], na.rm=TRUE)
+mean(Gdata$`Phei (cm)`[Gdata$Pspec=="Juncus maritimus"], na.rm=TRUE)
+max(Gdata$`Phei (cm)`, na.rm=TRUE)
+min(Gdata$`Phei (cm)`, na.rm=TRUE)
+median(Gdata$`Phei (cm)`, na.rm=TRUE)
+```
+
+Linhas de tendência da altura da *Celtica gigantea* e da *Juncus maritimus*:
+
+```{r}
+lmGdataC <- lm(`Phei (cm)`[Pspec=="Celtica gigantea"]~`Pdist (cm)`[Pspec=="Celtica gigantea"], data=Gdata)
+lmGdataJ <- lm(`Phei (cm)`[Pspec=="Juncus maritimus"]~`Pdist (cm)`[Pspec=="Juncus maritimus"], data=Gdata)
+```
+
+Gráficos relevantes para a leitura dos nossos dados:
+
+```{r}
+boxplot(Gdata$`Phei (cm)`~Gdata$`Tprox (<10 passos)`, col=c("yellowgreen","tomato"),xlab="Proximidade a um Trilho", ylab="Altura da Planta da Ordem Poales", main="Relação Entre a Altura de Plantas da Ordem Poales e a sua Proximidade a Trilhos", cex.main=1)
+with(Gdata, boxplot(`Phei (cm)`~Stype, col=c("wheat","thistle3","tan4"), xlab="Tipo de Solo", ylab="Altura da Planta da Ordem Poales", main="Relação Entre a Altura de Plantas da  Ordem Poales e o Tipo de Solo Onde se Encontram", cex.main=0.9))
+with(Gdata, boxplot(`Phei (cm)`~Pspec, col=c("yellow3","aquamarine3"), xlab="Espécie", ylab="Altura da Planta da Ordem Poales", main="Altura das Duas Espécies de Plantas da Ordem Poales Estudadas", cex.main=0.9))
+with(Gdata, plot(`Phei (cm)`[Pspec=="Celtica gigantea"]~`Pdist (cm)`[Pspec=="Celtica gigantea"], col="yellow3", pch=19, xlab="Distância à Planta Lenhosa mais Próxima", ylab="Altura da Planta da Ordem Poales",main="Como é que a Altura das Plantas da Ordem Poales se Relaciona com a Distância à Planta Lenhosa mais Próxima", cex.main=0.7))
+points(`Phei (cm)`[Pspec=="Juncus maritimus"]~`Pdist (cm)`[Pspec=="Juncus maritimus"], data=Gdata, col="aquamarine3", pch=17)
+points(`Phei (cm)`[Pspec=="Briza maxima"]~`Pdist (cm)`[Pspec=="Briza maxima"], data=Gdata, col="firebrick", pch=15)
+legend("topright", col=c("yellow3","aquamarine3"),c("Celtica gigantea","Juncus maritimus"), pch=c(19,17))
+abline(lmGdataC, lty=1, lwd=2, col="orange2")
+abline(lmGdataJ, lwd=2, lty=2, col="darkblue")
+
+```
+
+## Testes de Hipóteses
+
+Altura\~Proximidade a um trilho:
+
+```{r}
+shapiro.test(residuals(lm(data=Gdata, `Phei (cm)`~`Tprox (<10 passos)`))) #Rejeita-se H0, as variâncias são diferentes
+```
+
+```{r}
+wilcox.test(data=Gdata, `Phei (cm)`~`Tprox (<10 passos)`,alternative="two.sided",
+       conf.int=TRUE) #Rejeita-se H0, há diferenças entre a altura das plantas quando estão próximas ou não de um trilho
+```
+
+Altura\~Espécie
+
+```{r}
+shapiro.test(residuals(lm(data=Gdata, `Phei (cm)`~Pspec))) #Não se rejeita H0, não há diferenças de uma distribuição normal
+```
+
+```{r}
+t.test(data=Gdata, `Phei (cm)`~Pspec,alternative="two.sided",
+       conf.level=0.95) #Rejeita-se H0, há diferenças entre a altura das plantas das diferentes espécies
+```
+
+Altura\~Tipo de solo
+
+```{r}
+shapiro.test(residuals(lm(data=Gdata, `Phei (cm)`~Stype))) #Não se rejeita H0, não há diferenças de uma distribuição normal, usa-se o ANOVA
+```
+
+```{r}
+ANOVAGdata<-aov(data=Gdata, `Phei (cm)`~Stype) #Rejeitamos H0, há diferenças na altura das plantas nos diferentes tipos de solo
+summary(ANOVAGdata)
+TukeyHSD(ANOVAGdata)#A altura das plantas é igual num solo orgânico e arenoso apenas
+```
+
+Glm Altura\~Distância à planta lenhosa mais próxima:
+
+```{r}
+hist(Gdata$`Phei (cm)`) #Gamma ou Normal?
+```
+
+Gamma:
+
+```{r}
+GLMGdataG<-glm(data=Gdata,`Phei (cm)`~`Pdist (cm)`, family=Gamma(link="log"))
+summary(GLMGdataG) #A distância à planta lenhosa mais próxima é significativa oara explicar a altura das plantas
+```
+
+Normal:
+
+```{r}
+GLMGdataN<-glm(data=Gdata,`Phei (cm)`~`Pdist (cm)`, family=)
+summary(GLMGdataN) #A distância à planta lenhosa mais próxima é significativa oara explicar a altura das plantas
+```
+
+Utilizamos Gaussiana ou Gamma?
+
+```{r}
+AIC(GLMGdataN,GLMGdataG) #Utilizamos a Gamma
+```
+
+```{r}
+plot(GLMGdataG)
+```
+
+```{r}
+plot(data=Gdata, `Phei (cm)`~`Pdist (cm)`, ylim=c(-3,250))
+abline(GLMGdataG, col="darkblue")
+```
