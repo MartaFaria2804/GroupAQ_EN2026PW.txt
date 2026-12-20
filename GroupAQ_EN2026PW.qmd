@@ -1,0 +1,220 @@
+---
+title: 'Practical work: formulate an ecological question and collect the data to answer it'
+subtitle: "Como é que a proximidade a plantas lenhosas e as condições do terreno influenciam a altura de plantas graminóides?"
+author: "Grupo AQ: David Silva (63551), Lícia Mariano (57507) and Marta Faria (63485)"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+toc: true
+number-sections: true
+colorlinks: true
+format:
+  html: 
+    code-fold: true
+    html-math-method: katex
+    self-contained: true
+  pdf: 
+    geometry: 
+      - top=30mm
+      - left=20mm
+  docx: default
+editor: visual
+csl: mee.csl
+bibliography: ENrefs.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction (3/20)
+
+As alterações globais têm sido um tópico de ampla discussão, tornando-se cada vez mais importante compreender a sua influência, o impacto que exercem nos ecossistemas e a forma como se relacionam com a diversidade da flora. Neste contexto, a família Poaceae (ou Gramineae), correspondente às gramíneas, destaca-se como uma das famílias de plantas mais importantes dada a sua ocorrência global em quase todos os ecossistemas com angiospérmicas [@Linder2018], a sua dominância ecológica, elevada riqueza de espécies e a capacidade de colonizar, persistir e transformar ambientes. Este sucesso ecológico, descrito como “Viking Syndrome”, resulta da combinação entre dispersão eficaz a longa distância, flexibilidade ecológica, resiliência à perturbação, aptidão para modificar o meio e tolerância à herbivoria [@Linder2018]. Para além de constituírem a base da alimentação humana e animal e de terem diversas aplicações económicas, as Poaceae são um grupo de interesse para avaliar os efeitos das alterações climáticas e ambientais [@Linder2018][@Landi2017]. Ao contrário de muitas variedades agrícolas, que perderam tolerância à seca e à salinidade, as gramíneas selvagens mantêm mecanismos naturais de resposta ao stress abiótico [@Landi2017]. Torna-se, por isso, necessário compreender como fatores abióticos, como as características do solo e a perturbação humana, e fatores bióticos, como a a sua interação com plantas lenhosas, moldam o seu desenvolvimento em condições naturais, de modo a possibilitar o restauro ecológico dos ecossistemas mais vulneráveis.
+
+## The question (1/20)
+
+**A nossa questão ecológica é a seguinte:**
+
+- Como é que a proximidade a plantas lenhosas e as condições do terreno influenciam a altura de plantas graminóides (Ordem *Poales*)?
+
+H0 de Phei (cm)\~Tprox (\<10 passos) - A altura das plantas é igual, estando próxima ou não de um trilho.
+
+H0 de Phei (cm)\~Stype - A altura das plantas é semelhamte independentemente do tipo de solo onde se encontram.
+
+H0 de Phei (cm)\~Pdist (cm) - A distância à planta lenhosa mais próxima não é significativa para explicar a altura das plantas.
+
+## The data (1/20)
+
+As variáveis que trabalhámos que são relevantes para o nossa questão são:
+
+- Y response (continuous): Altura da planta, em cm, medida a partir do ponto em que o caule toca no solo até ao ponto mais alto da planta.
+
+- X1 explanatory (binary): Se a planta se encontra próxima de um trilho ou não; é considerada próxima de um trilho se a mesma se encontra a menos de 10 passos de um trilho.
+
+- X2 explanatory (categorical): Tipo de solo em que cada planta se encontra, em que temos solo misto, constituído por matéria orgânica e areia; solo orgânico, em que a sua superfície é rica em matéria orgânica; e solo arenoso, constituído maioritariamente por areia não consolidada.
+
+- X3 explanatory (continuous): Distância à planta lenhosa mais próxima, em cm, medida em linha reta desde o caule da planta graminóide até ao caule da planta lenhosa mais próxima, seja ela um arbusto ou uma árvore.
+
+Outras variáveis que tivemos em consideração, embora não tão relevantes para o nosso trabalho:
+
+- X4 explanatory (binary): Espécie das plantas graminóides trabalhadas, que se tratam da *Celtica gigantea* e da *Juncus maritimus.*
+
+- X5 explanatory (categorical): Espécie e tipo da planta lenhosa mais próxima, em que temos árvores e arbustos de espécies variadas.
+
+# Methods (3/20)
+
+A recolha dos nossos dados decorreu no Parque da Biodiversidade do Seixal, em dois dias distintos, aproximadamente à mesma hora. Para garantir a aleatoriedade dos dados, foram gerados 500 pontos aleatórios com recurso à ferramenta geográfica ArcGIS. A quantidade de pontos foi posteriormente reduzida para 387, dada a extensão do parque. Para o trabalho de campo, foi utilizado um quadrado de 1 metro por 1 metro, duas fitas métricas, de 3 e 20 metros, e a aplicação INaturalist para apoio na identificação das espécies. Em cada ponto aleatório selecionado, posicionou-se o quadrado no solo e procedeu-se à medição da altura de todos os indivíduos da família Poaceae dentro do mesmo, desde a base até à extremidade mais alta da planta, com recurso a uma fita métrica de 3 metros. De seguida, determinou-se a distância em linha reta entre o caule de cada graminóide e o caule da planta lenhosa mais próxima, estivesse dentro ou fora do quadrado, com recurso a uma fita métrica de 20 metros de comprimento. Por fim, foi necessário verificar a natureza do material que constituía o solo onde cada planta se encontrava inserida através do toque e da observação. Procedeu-se, de igual forma, à identificação das espécies, tanto das graminóides como das lenhosas, com recurso à aplicação INaturalist. Este processo foi repetido pelos pontos amostrados até se atingir o número de indivíduos necessário para a nossa amostragem, procurando minimizar sempre qualquer enviesamento e considerando cada exemplar graminoide como uma unidade amostral independente, independentemente da densidade registada em cada quadrado. Toda a análise estatística dos nossos dados foi feita no R.
+
+## Read the data in (1/20)
+
+```{r}
+library(readxl)
+Gdata <- read_excel("Ecologia Numérica Poales.xlsx")
+View(Gdata)
+```
+
+# Exploratory Data Analysis (4/20)
+
+Um histograma, uma figura e análises de dados adicionais encontram-se no **Supplementary Material**.
+
+Linear models da altura da *Celtica gigantea* e da *Juncus maritimus*, utilizados para uma melhor representação gráfica:
+
+```{r}
+lmGdataC <- lm(`Phei (cm)`[Pspec=="Celtica gigantea"]~`Pdist (cm)`[Pspec=="Celtica gigantea"], data=Gdata)
+lmGdataJ <- lm(`Phei (cm)`[Pspec=="Juncus maritimus"]~`Pdist (cm)`[Pspec=="Juncus maritimus"], data=Gdata)
+```
+
+Alguns gráficos relevantes para a leitura dos nossos dados:
+
+```{r}
+stdevA<-round(sd(Gdata$`Phei (cm)`[Gdata$Stype=="Arenoso"]),2)
+stdevO<-round(sd(Gdata$`Phei (cm)`[Gdata$Stype=="Orgânico"]),2)
+stdevM<-round(sd(Gdata$`Phei (cm)`[Gdata$Stype=="Misto"]),2)
+par(mfrow=c(2,2),mar=c(4,4,1,1))
+boxplot(Gdata$`Phei (cm)`~Gdata$`Tprox (<10 passos)`, col=c("yellowgreen","tomato"),xlab="Proximidade a um Trilho", ylab="Altura da Planta (cm)", main="Relação Entre a Altura de Plantas da Ordem Poales e a sua Proximidade a Trilhos", cex.main=0.4)
+with(Gdata, boxplot(`Phei (cm)`~Stype, col=c("wheat","thistle3","tan4"), xlab="Tipo de Solo", ylab="Altura da Planta (cm)", main="Relação Entre a Altura de Plantas da  Ordem Poales e o Tipo de Solo Onde se Encontram", cex.main=0.4))
+legend("top", title="Desvios padrão", legend=c(stdevA,stdevM,stdevO), horiz=TRUE, cex=0.55)
+with(Gdata, plot(`Phei (cm)`[Pspec=="Celtica gigantea"]~`Pdist (cm)`[Pspec=="Celtica gigantea"], col="yellow3", pch=19, xlab="Distância à Planta Lenhosa mais Próxima (cm)", ylab="Altura da Planta (cm)",main="Como é que a Altura das Plantas da Ordem Poales se Relaciona com a Distância à Planta Lenhosa mais Próxima", cex.main=0.39, xlim=c(0,1450)))
+points(`Phei (cm)`[Pspec=="Juncus maritimus"]~`Pdist (cm)`[Pspec=="Juncus maritimus"], data=Gdata, col="aquamarine3", pch=17)
+points(`Phei (cm)`[Pspec=="Briza maxima"]~`Pdist (cm)`[Pspec=="Briza maxima"], data=Gdata, col="firebrick", pch=15)
+legend("topright", col=c("yellow3","aquamarine3"),c("Celtica gigantea","Juncus maritimus"), pch=c(19,17),cex=0.7)
+abline(lmGdataC, lty=1, lwd=2, col="orange2")
+abline(lmGdataJ, lwd=2, lty=2, col="darkblue")
+```
+
+Quanto ao gráfico da altura das plantas em função da proximidade a um trilho, é evidente que as plantas são mais altas quando estão próximas de um trilho do que quando estão afastadas;
+
+Quanto ao gráfico da altura das plantas em função do tipo de solo, é evidente que as plantas são mais altas quando se encontram num solo orgânico ou arenoso e mais baixas quando se encontram num solo misto;
+
+Quanto ao gráfico da altura das plantas em função da sua proximidade à planta lenhosa mais próxima, é evidente que a altura das plantas da espécie *Celtica gigantea* diminui à medida que se afasta mais da planta lenhosa mais próxima. O comportamento das plantas da espécie *Juncus maritimus* é semelhante embora não existindo diferenças significativas estando próximo ou não de uma planta lenhosa.
+
+**Testes de Hipóteses e GLMs:**
+
+Altura\~Proximidade a um trilho:
+
+```{r, results=FALSE}
+shapiro.test(residuals(lm(data=Gdata, `Phei (cm)`~`Tprox (<10 passos)`)))
+```
+
+Rejeita-se H0, não é paramétrico (P-value de 0.0136, menor do que 0.05), logo...
+
+```{r, results=FALSE}
+wilcox.test(data=Gdata, `Phei (cm)`~`Tprox (<10 passos)`,alternative="two.sided", conf.int=TRUE)
+```
+
+Não se rejeita H0, não há diferenças entre a altura das plantas quando estão próximas ou não de um trilho (P-value de 0.1295, maior do que 0.05).
+
+Altura\~Tipo de solo
+
+```{r, results=FALSE}
+shapiro.test(residuals(lm(data=Gdata, `Phei (cm)`~Stype)))
+```
+
+Não se rejeita H0, não há diferenças de uma distribuição normal (P-value de 0.1564, maior do que 0.05), logo usa-se uma ANOVA:
+
+```{r, results=FALSE}
+ANOVAGdata<-aov(data=Gdata, `Phei (cm)`~Stype)
+summary(ANOVAGdata) 
+TukeyHSD(ANOVAGdata)
+```
+
+Com a ANOVA vemos que há diferenças entre a altura das plantas nos diferentes tipos de solo, rejeita-se H0 (P-value de 1.19e-06 \*\*\*, menor do que 0.05). Segundo o TukeyHSD, a altura das plantas é igual num solo orgânico e arenoso apenas (p adj - 0.7477583, valor muito alto).
+
+Glm Altura\~Distância à planta lenhosa mais próxima:
+
+Primeiro vamos ver se se trata de uma distribuição normal (H0):
+
+```{r, results=FALSE}
+shapiro.test(residuals(lm(data=Gdata, `Phei (cm)`~`Pdist (cm)`)))
+```
+
+Rejeita-se H0, não se trata de uma distribuição normal (P-value de 0.006608, menor do que 0.05).
+
+A distribuição é semelhante a uma distribuição da família Gamma, logo...
+
+```{r, results=FALSE}
+GLMGdataG<-glm(data=Gdata,`Phei (cm)`~`Pdist (cm)`, family=Gamma(link="log")) 
+summary(GLMGdataG)
+```
+
+A distância à planta lenhosa mais próxima é significativa para explicar como varia a altura das plantas (P-value de 1.11e-05 \*\*\*).
+
+# Discussion (4/20)
+
+Os nossos resultados mostram que as graminóides apresentam uma altura ligeiramente superior junto aos trilhos. Este resultado poderá ser justificado pela ausência de cobertura arbustiva nestas zonas, o que reduz a competição e aumenta a incidência solar [@Callaway2007]. Embora o pisar constante geralmente compacte o solo e o torne menos permeável, a microtopografia das margens dos trilhos pode acumular a escorrência superficial da água, favorecendo o crescimento vegetal nestas zonas [@Callaway2007]. Verificámos ainda que a altura das graminóides aumenta com a proximidade a plantas lenhosas, o que poderá refletir vários mecanismos de facilitação. Em ecossistemas mediterrânicos sujeitos a stress hídrico, os arbustos funcionam como *nurse-plants* que atenuam a radiação solar em excesso e as temperaturas elevadas, reduzindo a fotoinibição e conservando a humidade atmosférica e do solo, para além de enriquecerem o substrato em matéria orgânica e nutrientes [@Callaway2007][@GomezAparicio2004]. De igual modo, as lenhosas poderão atenuar o stress mecânico provocado pelo vento e conferir proteção indireta contra a herbivoria, quer por defesa partilhada, quer por resistência associacional. Relativamente à composição do substrato, o solo orgânico promove o desenvolvimento das plantas devido à sua menor densidade e maior capacidade de retenção de água e nutrientes. Já o solo arenoso beneficia o porte elevado de *Celtica gigantea*, espécie adaptada a substratos de boa drenagem, refletindo a adaptação das diferentes espécies às condições específicas do solo. Em contrapartida, no solo misto, onde o stress abiótico é intermédio, a competição interespecífica sobrepõe-se à facilitação [@Callaway2007], [@GomezAparicio2004]. Nestas condições, a maior proporção de *Juncus maritimus*, espécie tolerante a solos mais húmidos e de porte naturalmente inferior [@Callaway2007], acaba por reduzir a altura média registada na comunidade
+
+## Answering the question (1/20)
+
+Depois de analisarmos e discutirmos os resultados obtidos, concluímos que a distância à planta lenhosa mais próxima influencia inversamente a altura das plantas da ordem Poales, sendo esta a única variável explicativa com resultados estatisticamente significativos. Esta conclusão poderá ser explicada pelos mecanismos de facilitação mencionados na discussão. As plantas lenhosas atuam como *nurse-plants*, atenuando o excesso de radiação solar, o stress hídrico, as temperaturas elevadas e o vento, além de enriquecerem o solo em matéria orgânica, humidade e nutrientes. Adicionalmente, podem fornecer proteção indireta contra a herbívora. Relativamente às condições do terreno, embora não sejam significativas, observa-se uma tendência para uma altura superior junto aos trilhos e a adaptação de espécies específicas à drenagem e humidade de cada substrato.
+
+## If repeating the work (1/20)
+
+Se pudéssemos repetir o nosso trabalho, optaríamos por visitar previamente a zona de amostragem antes de recolher os nossos dados de modo a conhecermos bem o terreno e as espécies de plantas que podíamos encontrar antes de escolhermos as nossas variáveis, visto que inicialmente pretendíamos utilizar a humidade do solo como variável explicativa contínua. No entanto, quando chegámos ao terreno percebemos que estava demasiado seco para ser mensurável. Além disso, teríamos optado por efetuar a recolha dos dados em dias consecutivos por volta da mesma hora em vez de a efetuarmos em dias tão espaçados temporalmente, visto que o clima mudou drasticamente entre as duas amostragens, um fator que poderá ter afetado os nossos resultados. Se fosse realizado um trabalho semelhante, estaríamos interessados em usar a humidade do solo como uma variável explicativa contínua e analisar como é que a altura das plantas varia com a competição intraespecífica ou interespecífica e com outros fatores que também possam ser relevantes. Posto isto, como a altura das plantas varia consoante as necessidades nutricionais e condições abióticas do meio, seria interessante realizar uma amostragem menos aleatória e mais por conveniência, de modo a selecionar locais com condições ambientais distintas e a observar a influência dos diferentes fatores sobre o crescimento das plantas. Como a amostragem era aleatória simples e o parque escolhido para a recolha de dados é muito uniforme em termos de condições, as hipóteses de encontrarmos condições variáveis que permitam tirar conclusões mais interessantes sobre a influência de fatores variados sobre a altura das plantas são reduzidas. Este trabalho trata-se de um estudo de curta duração e os recursos financeiros e equipamentos são muito limitados, o que exclui variáveis relevantes que poderíamos ter estudado e compromete o rigor científico na análise dos fatores que podem influenciar a altura das plantas.
+
+# Data collection
+
+```{r, echo=FALSE,figures-side,out.width="30%", out.height="10%", fig.cap=c("Fig.1: Medição da distância à planta lenhosa mais próxima","Fig.2: Utilização do INaturalist","Fig.3:Grupo AQ","Fig.4: Juncus maritimus"), fig.show="hold",fig.align="center"}
+
+knitr::include_graphics(as.raster(c("DavidMED.jfif","MartaINAT.jfif","GrupoAQ.jfif","Juncus maritimus.jfif")))
+
+```
+
+# Supplementary Material
+
+Histograma da altura das plantas, para ver a que distribuição é que se assemelha (Gamma):
+
+```{r}
+hist(Gdata$`Phei (cm)`, main="Histograma da Altura das Plantas", xlab="Altura")
+```
+
+Para ver se os nossos dados são homogéneos, fizemos o seguinte:
+
+```{r}
+table(Gdata$Stype)
+table(Gdata$Pspec)
+table(Gdata$`Tprox (<10 passos)`)
+```
+
+Gráfico que representa a variação entre as alturas das duas espécies de plantas trabalhadas:
+
+```{r}
+boxplot(`Phei (cm)`~Pspec, col=c("yellow3","aquamarine3"), xlab="Espécie", ylab="Altura da Planta", main="Altura das Duas Espécies de Plantas da Ordem Poales Estudadas", cex.main=0.6, data=Gdata)
+```
+
+Quanto ao gráfico da altura das plantas em função da espécie, é evidente que as plantas que pertencem à espécie *Celtica gigantea* atingem alturas superiores e as plantas que pertencem à espécie *Juncus maritimus* atingem alturas inferiores;
+
+Teste de Hipóteses Altura\~Espécie
+
+```{r}
+shapiro.test(residuals(lm(data=Gdata, `Phei (cm)`~Pspec)))
+```
+
+Não se rejeita H0, é paramétrico, logo...
+
+```{r}
+t.test(data=Gdata, `Phei (cm)`~Pspec,alternative="two.sided", conf.level=0.95)
+```
+
+Rejeita-se H0, há diferenças entre a altura das plantas das diferentes espécies.
+
+![Fig.6: Mapa do ArcGIS com os nossos pontos aleatórios](images/clipboard-3207946853.png){width="182"}
+
+# References (1/20)
